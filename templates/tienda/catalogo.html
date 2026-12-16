@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block titulo %} Catálogo {% endblock %}
+
+{% block contenido %}
+
+<h3 class="mb-3">Catálogo de componentes</h3>
+
+{# Aviso para quien todavía no inicia sesión #}
+{% if not user.is_authenticated %}
+<div class="alert alert-info">
+    Para comprar debes <a href="{% url 'login' %}">iniciar sesión</a> o <a href="{% url 'registro' %}">registrarte</a>.
+</div>
+{% endif %}
+
+{# row-cols: cuántas tarjetas por fila según el tamaño de pantalla #}
+{# g-4 es el espacio entre tarjetas #}
+<div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+    {% for componente in componentes %}
+    <div class="col">
+        {# h-100: todas las tarjetas de una fila quedan del mismo alto #}
+        <div class="card h-100">
+            <img src="{{ componente.imagen.url }}" class="card-img-top foto-producto" alt="{{ componente.nombre }}">
+            <div class="card-body">
+                <span class="badge bg-secondary mb-2">{{ componente.categoria }}</span>
+                <h5 class="card-title">{{ componente.nombre }}</h5>
+                <p class="card-text text-muted mb-1">{{ componente.marca }} · {{ componente.detalle }}</p>
+                <p class="fs-4 fw-bold mb-1">${{ componente.precio }}</p>
+
+                {% if componente.stock == 0 %}
+                    <span class="text-danger">Sin stock</span>
+                {% else %}
+                    <span class="text-success">Disponibles: {{ componente.stock }}</span>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white border-0 pb-3">
+                {# Si no hay stock el botón aparece desactivado #}
+                {% if componente.stock == 0 %}
+                    <button class="btn btn-secondary w-100" disabled>Agotado</button>
+                {% else %}
+                    <a class="btn btn-success w-100" href="{% url 'comprar' componente.id %}">Comprar</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>No hay productos disponibles por ahora.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

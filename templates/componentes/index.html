@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{# extends: usa base.html como molde (barra de arriba + pie de página) #}
+{# Esta página solo rellena los bloques "titulo" y "contenido" #}
+
+{% block titulo %} Componentes {% endblock %}
+
+{% block contenido %}
+
+<div class="card">
+    <div class="card-body p-4">
+
+        {# d-flex pone los elementos uno al lado del otro #}
+        {# justify-content-between: el título a la izquierda y el botón a la derecha #}
+        {# align-items-center: los alinea verticalmente al centro #}
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Componentes en inventario</h3>
+            {# {% url 'crear' %} arma la dirección usando el name de urls.py #}
+            <a class="btn btn-success" href="{% url 'crear' %}">+ Agregar Componente</a>
+        </div>
+
+        {# table-responsive: en pantallas chicas la tabla se desplaza hacia el lado #}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Id</th>
+                        <th>Imagen</th>
+                        <th>Nombre</th>
+                        <th>Marca</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Ingreso</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {# "componentes" es la lista que mandó la vista en el diccionario #}
+                    {# En cada vuelta del for, "componente" es UN registro de la tabla #}
+                    {# Si hay 5 componentes, se dibujan 5 filas <tr> #}
+                    {% for componente in componentes %}
+                    <tr>
+                        {# {{ }} sirve para MOSTRAR un valor #}
+                        <td>{{ componente.id }}</td>
+
+                        {# En la base solo se guarda "componentes/foto.jpg" #}
+                        {# .url le agrega /imagenes/ adelante para que el navegador encuentre la foto #}
+                        <td><img src="{{ componente.imagen.url }}" height="60"></td>
+
+                        <td>
+                            {{ componente.nombre }}<br>
+                            <small class="text-muted">{{ componente.detalle }}</small>
+                        </td>
+                        <td>{{ componente.marca }}</td>
+                        <td>{{ componente.categoria }}</td>
+                        <td>${{ componente.precio}}</td>
+
+                        <td>
+                            {# Aquí se destacan los productos agotados o con poco stock #}
+                            {# El orden importa: primero se pregunta por 0, porque 0 también es <= 5 #}
+                            {# Si se preguntara primero <= 5, nunca aparecería "Agotado" #}
+                            {% if componente.stock == 0 %}
+                                <span class="badge rounded-pill bg-danger">Agotado</span>
+                            {% elif componente.stock <= 5 %}
+                                <span class="badge rounded-pill bg-warning text-dark">{{ componente.stock }} (bajo)</span>
+                            {% else %}
+                                <span class="badge rounded-pill bg-success">{{ componente.stock }}</span>
+                            {% endif %}
+                        </td>
+
+                        {# |date es un filtro: cambia el formato de 2026-09-02 a 02-09-2026 #}
+                        <td class="text-nowrap">{{ componente.fecha_ingreso|date:"d-m-Y" }}</td>
+
+                        <td class="text-nowrap">
+                            {# Se le pasa el id para saber QUÉ componente editar o borrar #}
+                            <a class="btn btn-info btn-sm" href="{% url 'editar' componente.id %}">Editar</a>
+                            {# confirm() muestra una ventanita; si el usuario apreta Cancelar, no se borra #}
+                            <a class="btn btn-danger btn-sm" href="{% url 'eliminar' componente.id %}"
+                               onclick="return confirm('¿Seguro que desea eliminar {{ componente.nombre }}?')">Borrar</a>
+                        </td>
+                    </tr>
+
+                    {# empty: se muestra SOLO si la lista está vacía (no hay componentes) #}
+                    {# colspan="9" hace que la celda ocupe las 9 columnas de la tabla #}
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center">No hay componentes registrados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {# |length cuenta cuántos elementos tiene la lista #}
+        <p class="text-muted mb-0">Total de productos: {{ componentes|length }}</p>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block titulo %} Registro {% endblock %}
+
+{% block contenido %}
+
+{# justify-content-center centra la tarjeta en la pantalla #}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">Registro de clientes</div>
+            <div class="card-body p-4">
+                <h4 class="mb-3">Crea tu cuenta</h4>
+
+                {# novalidate: así se ven los mensajes de error de Django y no los del navegador #}
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {# Errores que no son de un campo en particular (ej: las contraseñas no coinciden) #}
+                    {{ formulario.non_field_errors }}
+
+                    {# Recorre todos los campos del formulario igual que en form.html #}
+                    {% for campo in formulario %}
+                    <div class="mb-3">
+                        <label class="form-label">{{ campo.label }}</label>
+                        {{ campo }}
+                        {# help_text: texto de ayuda del campo (ej: reglas de la contraseña) #}
+                        {% if campo.help_text %}
+                        <div class="form-text">{{ campo.help_text|safe }}</div>
+                        {% endif %}
+                        {{ campo.errors }}
+                    </div>
+                    {% endfor %}
+
+                    {# w-100 hace que el botón ocupe todo el ancho #}
+                    <input class="btn btn-success w-100" type="submit" value="Registrarme">
+                </form>
+
+                <p class="text-center mt-3 mb-0">
+                    ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

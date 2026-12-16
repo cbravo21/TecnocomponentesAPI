@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block titulo %} Editar componente {% endblock %}
+
+{% block contenido %}
+
+<div class="card">
+    <div class="card-header">Editar información del componente</div>
+    <div class="card-body p-4">
+        <h4 class="mb-3">Datos del componente</h4>
+        {# Es el mismo formulario que en crear, pero aquí viene relleno (instance en la vista) #}
+        {% include 'componentes/form.html' %}
+    </div>
+</div>
+
+{% endblock %}

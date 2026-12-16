@@ -1,0 +1,37 @@
+{# Este archivo NO es una página completa: es solo el formulario #}
+{# Se reutiliza en crear.html y editar.html con {% include %} #}
+
+{# enctype="multipart/form-data" es OBLIGATORIO para poder subir archivos (la imagen) #}
+{# novalidate desactiva la validación del navegador, así se ven los mensajes de Django #}
+<form enctype="multipart/form-data" method="post" novalidate>
+
+    {# csrf_token: código de seguridad que Django exige en todo formulario POST #}
+    {% csrf_token %}
+
+    <div class="row">
+        {% for campo in formulario %}
+        <div class="col-md-6 mb-3">
+
+            {# label es el verbose_name que pusimos en models.py #}
+            <label class="form-label">{{ campo.label }}</label>
+
+            {# Solo en EDITAR: si el campo es la imagen y ya tiene una foto, la mostramos #}
+            {% if campo.name == 'imagen' and campo.value %}
+            <div class="mb-2">
+                <img src="{{ formulario.instance.imagen.url }}" height="60">
+                <small class="text-muted">Imagen actual (suba otra solo si quiere cambiarla)</small>
+            </div>
+            {% endif %}
+
+            {# Dibuja el input con los widgets de forms.py #}
+            {{ campo }}
+
+            {# Si la validación falló, aquí aparece el mensaje en rojo #}
+            {{ campo.errors }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <input class="btn btn-success" type="submit" value="Guardar">
+    <a class="btn btn-secondary" href="{% url 'componentes' %}">Cancelar</a>
+</form>

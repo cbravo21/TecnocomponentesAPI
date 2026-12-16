@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block titulo %} Comprar {% endblock %}
+
+{% block contenido %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Confirmar compra</div>
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-center">
+                        <img src="{{ componente.imagen.url }}" class="img-fluid foto-producto" alt="{{ componente.nombre }}">
+                    </div>
+                    <div class="col-md-8">
+                        <h4>{{ componente.nombre }}</h4>
+                        <p class="text-muted mb-1">{{ componente.marca }} · {{ componente.categoria }}</p>
+                        <p class="mb-1">Precio unitario: <strong>${{ componente.precio }}</strong></p>
+                        <p>Stock disponible: {{ componente.stock }}</p>
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            <label class="form-label">Cantidad</label>
+                            {# min y max limitan los números del input (igual hay que validarlo en la vista) #}
+                            <input class="form-control mb-2" type="number" name="cantidad" id="cantidad"
+                                   value="1" min="1" max="{{ componente.stock }}">
+
+                            {# Error que manda la vista si la cantidad no es válida #}
+                            {% if error %}
+                            <ul class="errorlist"><li>{{ error }}</li></ul>
+                            {% endif %}
+
+                            <p class="fs-5">Total: <strong id="total">${{ componente.precio }}</strong></p>
+
+                            <input class="btn btn-success" type="submit" value="Confirmar compra">
+                            <a class="btn btn-secondary" href="{% url 'catalogo' %}">Volver</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# JavaScript solo para mostrar el total mientras se cambia la cantidad #}
+{# El total que se guarda de verdad lo calcula la vista #}
+<script>
+    let precio = {{ componente.precio }};
+    let inputCantidad = document.getElementById('cantidad');
+    let textoTotal = document.getElementById('total');
+
+    inputCantidad.addEventListener('input', function () {
+        let cantidad = parseInt(inputCantidad.value);
+        if (isNaN(cantidad) || cantidad < 1) {
+            cantidad = 0;
+        }
+        textoTotal.innerText = '$' + (precio * cantidad);
+    });
+</script>
+
+{% endblock %}

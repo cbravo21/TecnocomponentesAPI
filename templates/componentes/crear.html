@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block titulo %} Agregar componente {% endblock %}
+
+{% block contenido %}
+
+<div class="card">
+    <div class="card-header">Agregar un componente nuevo</div>
+    <div class="card-body p-4">
+        <h4 class="mb-3">Datos del componente</h4>
+        {# include pega aquí el contenido de form.html #}
+        {% include 'componentes/form.html' %}
+    </div>
+</div>
+
+{% endblock %}
